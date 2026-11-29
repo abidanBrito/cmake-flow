@@ -35,6 +35,11 @@
       (cmake-flow-mode -1)
       (remove-hook 'cmake-flow-mode-hook fn))))
 
+(ert-deftest cmake-flow-test-menu-is-prefix ()
+  "`cmake-flow' is defined as a transient prefix command (menu)."
+  (should (commandp 'cmake-flow))
+  (should (get 'cmake-flow 'transient--prefix)))
+
 ;; TODO: add tests for cmake-flow's functionality here.
 
 (provide 'cmake-flow-test)
