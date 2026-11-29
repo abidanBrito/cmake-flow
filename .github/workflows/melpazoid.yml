@@ -9,7 +9,7 @@ concurrency:
 jobs:
   melpazoid:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1         # v7.0.1
@@ -28,5 +28,5 @@ jobs:
           LOCAL_REPO: ${{ github.workspace }}
           RECIPE: (cmake-flow :fetcher github :repo "abidanBrito/cmake-flow")
           EXIST_OK: true
-          WARN_IS_ERROR: false
+          WARN_IS_ERROR: true
         run: make -C ~/melpazoid
