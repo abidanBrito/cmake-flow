@@ -4,7 +4,7 @@
 
 ;; Author: Abidán Brito <abidan.brito@gmail.com>
 ;; Version: 0.1.0
-;; Package-Requires: ((emacs "27.1"))
+;; Package-Requires: ((emacs "28.1"))
 ;; Keywords: tools
 ;; URL: https://github.com/abidanBrito/cmake-flow
 ;; SPDX-License-Identifier: MIT
@@ -22,6 +22,8 @@
 
 ;;; Code:
 
+(require 'transient)
+
 (defgroup cmake-flow nil
   "Short package description."
   :group 'tools
@@ -36,6 +38,25 @@
   (if cmake-flow-mode
       (message "cmake-flow enabled")
     (message "cmake-flow disabled")))
+
+(defun cmake-flow--not-implemented ()
+  "Report that the invoked command has not been implemented yet."
+  (interactive)
+  (message "cmake-flow: `%s' is not implemented yet" this-command))
+
+;;;###autoload (autoload 'cmake-flow "cmake-flow" nil t)
+(transient-define-prefix cmake-flow ()
+  "Dispatch CMake workflow commands."
+  [["Preset"
+    ("p" "Select preset" cmake-flow--not-implemented)]
+   ["Build"
+    ("c" "Configure"     cmake-flow--not-implemented)
+    ("b" "Build"         cmake-flow--not-implemented)
+    ("t" "Test"          cmake-flow--not-implemented)]
+   ["Target"
+    ("s" "Select target" cmake-flow--not-implemented)
+    ("B" "Build target"  cmake-flow--not-implemented)
+    ("r" "Run"           cmake-flow--not-implemented)]])
 
 (provide 'cmake-flow)
 ;;; cmake-flow.el ends here
