@@ -4,7 +4,7 @@
 
 [[https://github.com/abidanBrito/cmake-flow/actions/workflows/ci.yml][file:https://github.com/abidanBrito/cmake-flow/actions/workflows/ci.yml/badge.svg]]
 [[https://github.com/abidanBrito/cmake-flow/actions/workflows/melpazoid.yml][file:https://github.com/abidanBrito/cmake-flow/actions/workflows/melpazoid.yml/badge.svg]]
-[[https://www.gnu.org/software/emacs/][file:https://img.shields.io/badge/GNU_Emacs-27.1%2B-blueviolet.svg]]
+[[https://www.gnu.org/software/emacs/][file:https://img.shields.io/badge/GNU_Emacs-28.1%2B-blueviolet.svg]]
 [[https://github.com/abidanBrito/cmake-flow/blob/main/LICENSE][file:https://img.shields.io/badge/License-MIT-orange.svg]]
 
 * Using this template
