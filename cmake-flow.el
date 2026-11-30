@@ -22,6 +22,7 @@
 
 ;;; Code:
 
+(require 'project)
 (require 'transient)
 
 (defgroup cmake-flow nil
@@ -31,6 +32,15 @@
 
 ;; TODO: add your package's options here with `defcustom'.
 
+(defun cmake-flow--project-root (&optional dir)
+  "Return the absolute path of the project's root directory containing DIR.
+DIR defaults to `default-directory'.  Signal a `user-error' when DIR is not
+inside a project."
+  (let ((project (project-current nil dir)))
+    (unless project
+      (user-error "cmake-flow: %s is not inside a project"
+                  (abbreviate-file-name (or dir default-directory))))
+    (file-name-as-directory (expand-file-name (project-root project)))))
 ;;;###autoload
 (define-minor-mode cmake-flow-mode
   "Toggle `cmake-flow-mode'."
