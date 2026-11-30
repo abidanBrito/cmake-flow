@@ -1,6 +1,7 @@
 # Build artifacts
 /cmake-flow-autoloads.el
 *.elc
+/test/**/build/
 
 # Local package directory (dev & test dependencies)
 /.local-elpa/
