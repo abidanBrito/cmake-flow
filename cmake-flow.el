@@ -54,9 +54,12 @@ inside a project."
     (and (file-readable-p file) file)))
 
 (defun cmake-flow--read-presets-file (file)
-  "Parse a CMake presets FILE and return its contents.."
-  (ignore file)
-  (signal 'cmake-flow-not-implemented '(cmake-flow--read-presets-file)))
+  "Parse a CMake presets FILE and return its contents.
+Signal a `user-error' if FILE is malformed."
+  (condition-case err
+      (json-read-file file)
+    (json-error "cmake-flow: %s is not valid JSON: %s"
+                file (error-message-string err))))
 
 (defun cmake-flow--configure ()
   "Return configure presets."
@@ -85,17 +88,17 @@ inside a project."
 
 ;;;###autoload (autoload 'cmake-flow "cmake-flow" nil t)
 (transient-define-prefix cmake-flow ()
-  "Dispatch CMake workflow commands."
-  [["Preset"
-    ("p" "Select preset" cmake-flow--not-implemented)]
-   ["Build"
-    ("c" "Configure"     cmake-flow--not-implemented)
-    ("b" "Build"         cmake-flow--not-implemented)
-    ("t" "Test"          cmake-flow--not-implemented)]
-   ["Target"
-    ("s" "Select target" cmake-flow--not-implemented)
-    ("B" "Build target"  cmake-flow--not-implemented)
-    ("r" "Run"           cmake-flow--not-implemented)]])
+                         "Dispatch CMake workflow commands."
+                         [["Preset"
+                           ("p" "Select preset" cmake-flow--not-implemented)]
+                          ["Build"
+                           ("c" "Configure"     cmake-flow--not-implemented)
+                           ("b" "Build"         cmake-flow--not-implemented)
+                           ("t" "Test"          cmake-flow--not-implemented)]
+                          ["Target"
+                           ("s" "Select target" cmake-flow--not-implemented)
+                           ("B" "Build target"  cmake-flow--not-implemented)
+                           ("r" "Run"           cmake-flow--not-implemented)]])
 
 (provide 'cmake-flow)
 ;;; cmake-flow.el ends here
