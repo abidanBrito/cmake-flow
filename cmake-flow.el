@@ -35,6 +35,8 @@
 (defconst cmake-flow--presets-file-name "CMakePresets.json"
   "File name of the CMake presets file.")
 
+(define-error 'cmake-flow-not-implemented "cmake-flow: not implemented yet")
+
 (defun cmake-flow--project-root (&optional dir)
   "Return the absolute path of the project's root directory containing DIR.
 DIR defaults to `default-directory'.  Signal a `user-error' when DIR is not
@@ -50,6 +52,23 @@ inside a project."
   (let ((file (expand-file-name cmake-flow--presets-file-name
                                 (or root (cmake-flow--project-root)))))
     (and (file-readable-p file) file)))
+
+(defun cmake-flow--read-presets-file (file)
+  "Parse a CMake presets FILE and return its contents.."
+  (ignore file)
+  (signal 'cmake-flow-not-implemented '(cmake-flow--read-presets-file)))
+
+(defun cmake-flow--configure ()
+  "Return configure presets."
+  (signal 'cmake-flow-not-implemented '(cmake-flow--configure-presets)))
+
+(defun cmake-flow--build-presets ()
+  "Return build presets."
+  (signal 'cmake-flow-not-implemented '(cmake-flow--build-presets)))
+
+(defun cmake-flow--test-presets ()
+  "Return test presets."
+  (signal 'cmake-flow-not-implemented '(cmake-flow--test-presets)))
 
 ;;;###autoload
 (define-minor-mode cmake-flow-mode
