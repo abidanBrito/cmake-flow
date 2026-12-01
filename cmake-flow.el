@@ -32,6 +32,9 @@
 
 ;; TODO: add your package's options here with `defcustom'.
 
+(defconst cmake-flow--presets-file-name "CMakePresets.json"
+  "File name of the CMake presets file.")
+
 (defun cmake-flow--project-root (&optional dir)
   "Return the absolute path of the project's root directory containing DIR.
 DIR defaults to `default-directory'.  Signal a `user-error' when DIR is not
@@ -41,6 +44,13 @@ inside a project."
       (user-error "cmake-flow: %s is not inside a project"
                   (abbreviate-file-name (or dir default-directory))))
     (file-name-as-directory (expand-file-name (project-root project)))))
+
+(defun cmake-flow--presets-file (&optional root)
+  "Return the absolute path of the CMake presets file under ROOT, or nil."
+  (let ((file (expand-file-name cmake-flow--presets-file-name
+                                (or root (cmake-flow--project-root)))))
+    (and (file-readable-p file) file)))
+
 ;;;###autoload
 (define-minor-mode cmake-flow-mode
   "Toggle `cmake-flow-mode'."
