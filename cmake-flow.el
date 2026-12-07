@@ -36,6 +36,9 @@
 (defconst cmake-flow--presets-file-name "CMakePresets.json"
   "File name of the CMake presets file.")
 
+(defvar cmake-flow--state nil
+  "Alist mapping project roots to their state plists.")
+
 (define-error 'cmake-flow-not-implemented "cmake-flow: not implemented yet")
 
 (defun cmake-flow--project-root (&optional dir)
@@ -85,6 +88,17 @@ file: `configurePresets', `buildPresets' or `testPresets'."
 (defun cmake-flow--test-presets ()
   "Return the names of all visible test presets."
   (cmake-flow--preset-names 'testPresets))
+
+(defun cmake-flow--state-get (key)
+  "Return the value of KEY in the current project's state."
+  (plist-get (cdr (assoc (cmake-flow--project-root) cmake-flow--state)) key))
+
+(defun cmake-flow--state-put (key value)
+  "Set KEY to VALUE in the current project's state."
+  (let* ((root (cmake-flow--project-root))
+         (choices (cdr (assoc root cmake-flow--state))))
+    (setf (alist-get root cmake-flow--state nil nil #'equal)
+          (plist-put choices key value))))
 
 (defun cmake-flow-select-preset (preset)
   "Select the configure PRESET to use."
