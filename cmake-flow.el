@@ -65,7 +65,12 @@ Signal a `user-error' if FILE is malformed."
 
 (defun cmake-flow--configure ()
   "Return configure presets."
-  (signal 'cmake-flow-not-implemented '(cmake-flow--configure-presets)))
+  (let* ((configure-presets (alist-get 'configurePresets
+                                       (cmake-flow--read-presets-file (cmake-flow--presets-file)))))
+    (mapcar (lambda (preset) (alist-get 'name preset))
+            (seq-remove (lambda (preset)
+                          (eq (alist-get 'hidden preset) t))
+                        configure-presets))))
 
 (defun cmake-flow--build-presets ()
   "Return build presets."
