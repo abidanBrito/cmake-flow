@@ -79,12 +79,12 @@ file: `configurePresets', `buildPresets' or `testPresets'."
   (cmake-flow--preset-names 'configurePresets))
 
 (defun cmake-flow--build-presets ()
-  "Return build presets."
-  (signal 'cmake-flow-not-implemented '(cmake-flow--build-presets)))
+  "Return the names of all visible build presets."
+  (cmake-flow--preset-names 'buildPresets))
 
 (defun cmake-flow--test-presets ()
-  "Return test presets."
-  (signal 'cmake-flow-not-implemented '(cmake-flow--test-presets)))
+  "Return the names of all visible test presets."
+  (cmake-flow--preset-names 'testPresets))
 
 ;;;###autoload
 (define-minor-mode cmake-flow-mode
