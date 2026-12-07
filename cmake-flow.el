@@ -86,6 +86,15 @@ file: `configurePresets', `buildPresets' or `testPresets'."
   "Return the names of all visible test presets."
   (cmake-flow--preset-names 'testPresets))
 
+(defun cmake-flow-select-preset (preset)
+  "Select the configure PRESET to use."
+  (interactive
+   (list (completing-read "Configure preset: "
+                          (or (cmake-flow--configure-presets)
+                              (user-error "cmake-flow: No configure presets found"))
+                          nil t)))
+  (message "cmake-flow: Selected preset `%s'" preset))
+
 ;;;###autoload
 (define-minor-mode cmake-flow-mode
   "Toggle `cmake-flow-mode'."
@@ -103,7 +112,7 @@ file: `configurePresets', `buildPresets' or `testPresets'."
 (transient-define-prefix cmake-flow ()
   "Dispatch CMake workflow commands."
   [["Preset"
-    ("p" "Select preset" cmake-flow--not-implemented)]
+    ("p" "Select preset" cmake-flow-select-preset)]
    ["Build"
     ("c" "Configure"     cmake-flow--not-implemented)
     ("b" "Build"         cmake-flow--not-implemented)
