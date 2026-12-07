@@ -110,6 +110,16 @@ file: `configurePresets', `buildPresets' or `testPresets'."
   (cmake-flow--state-put :preset preset)
   (message "cmake-flow: Selected preset `%s'" preset))
 
+(defun cmake-flow-configure ()
+  "Configure the project with the selected preset."
+  (interactive)
+  (let ((default-directory (cmake-flow--project-root))
+        (preset (cmake-flow--state-get :preset)))
+    (compilation-start (format "cmake --preset %s"
+                               (shell-quote-argument preset))
+                       nil
+                       (lambda (_mode) "*cmake-flow: configure*"))))
+
 ;;;###autoload
 (define-minor-mode cmake-flow-mode
   "Toggle `cmake-flow-mode'."
@@ -129,7 +139,7 @@ file: `configurePresets', `buildPresets' or `testPresets'."
   [["Preset"
     ("p" "Select preset" cmake-flow-select-preset)]
    ["Build"
-    ("c" "Configure"     cmake-flow--not-implemented)
+    ("c" "Configure"     cmake-flow-configure)
     ("b" "Build"         cmake-flow--not-implemented)
     ("t" "Test"          cmake-flow--not-implemented)]
    ["Target"
