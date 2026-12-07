@@ -107,6 +107,7 @@ file: `configurePresets', `buildPresets' or `testPresets'."
                           (or (cmake-flow--configure-presets)
                               (user-error "cmake-flow: No configure presets found"))
                           nil t)))
+  (cmake-flow--state-put :preset preset)
   (message "cmake-flow: Selected preset `%s'" preset))
 
 ;;;###autoload
