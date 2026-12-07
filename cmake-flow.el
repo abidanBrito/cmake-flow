@@ -63,14 +63,20 @@ Signal a `user-error' if FILE is malformed."
      (user-error "cmake-flow: %s is not valid JSON: %s"
                  (abbreviate-file-name file) (error-message-string err)))))
 
-(defun cmake-flow--configure ()
-  "Return configure presets."
-  (let* ((configure-presets (alist-get 'configurePresets
-                                       (cmake-flow--read-presets-file (cmake-flow--presets-file)))))
+(defun cmake-flow--preset-names (kind)
+  "Return the names of all visible presets under KIND.
+KIND is a key for a presets array in the CMake presets
+file: `configurePresets', `buildPresets' or `testPresets'."
+  (let* ((file (cmake-flow--presets-file))
+         (contents (and file (cmake-flow--read-presets-file file))))
     (mapcar (lambda (preset) (alist-get 'name preset))
             (seq-remove (lambda (preset)
                           (eq (alist-get 'hidden preset) t))
-                        configure-presets))))
+                        (alist-get kind contents)))))
+
+(defun cmake-flow--configure-presets ()
+  "Return the names of all visible configure presets."
+  (cmake-flow--preset-names 'configurePresets))
 
 (defun cmake-flow--build-presets ()
   "Return build presets."
