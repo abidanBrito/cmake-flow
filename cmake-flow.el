@@ -22,6 +22,7 @@
 
 ;;; Code:
 
+(require 'json)
 (require 'project)
 (require 'transient)
 
