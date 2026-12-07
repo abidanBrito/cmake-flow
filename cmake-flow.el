@@ -113,6 +113,8 @@ file: `configurePresets', `buildPresets' or `testPresets'."
 (defun cmake-flow-configure ()
   "Configure the project with the selected preset."
   (interactive)
+  (unless (cmake-flow--state-get :preset)
+    (call-interactively #'cmake-flow-select-preset))
   (let ((default-directory (cmake-flow--project-root))
         (preset (cmake-flow--state-get :preset)))
     (compilation-start (format "cmake --preset %s"
