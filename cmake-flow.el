@@ -26,6 +26,8 @@
 (require 'project)
 (require 'transient)
 
+(declare-function projectile-register-project-type "ext:projectile")
+
 (defgroup cmake-flow nil
   "Short package description."
   :group 'tools
@@ -183,6 +185,14 @@ Show the output in a compilation buffer named after ACTION and the project."
   (interactive)
   (cmake-flow--run-command "test"
                            (cmake-flow--test-command)))
+
+;;;###autoload
+(defun cmake-flow-projectile-setup ()
+  "Make `projectile' use `cmake-flow' in projects with CMake presets."
+  (projectile-register-project-type 'cmake-flow '("CMakePresets.json")
+                                    :configure #'cmake-flow--configure-command
+                                    :compile #'cmake-flow--build-command
+                                    :test #'cmake-flow--test-command))
 
 ;;;###autoload
 (define-minor-mode cmake-flow-mode
