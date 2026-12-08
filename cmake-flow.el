@@ -203,8 +203,7 @@ Show the output in a compilation buffer named after ACTION and the project."
 (transient-define-prefix cmake-flow ()
   "Dispatch CMake workflow commands."
   [["Preset"
-    ("p" "Select preset" cmake-flow-select-preset :transient t)
-    (:info #'            cmake-flow--preset-info)]
+    ("p" "Select preset" cmake-flow-select-preset :transient t)]
    ["Project"
     ("c" "Configure"     cmake-flow-configure)
     ("b" "Build"         cmake-flow-build)
@@ -214,6 +213,11 @@ Show the output in a compilation buffer named after ACTION and the project."
     ("B" "Build target"  cmake-flow--not-implemented)
     ("r" "Run target"    cmake-flow--not-implemented)]]
   [("q" "Quit" transient-quit-one)])
+
+;; NOTE(abi): the transient built into Emacs 28/29 doesn't support `:info'.
+(when (class-p 'transient-information)
+  (transient-append-suffix 'cmake-flow "p"
+    '(:info #'cmake-flow--preset-info)))
 
 ;;;; Minor mode
 
