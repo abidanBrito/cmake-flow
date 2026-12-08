@@ -41,8 +41,6 @@
 (defvar cmake-flow--state nil
   "Alist mapping project roots to their state plists.")
 
-(define-error 'cmake-flow-not-implemented "cmake-flow: not implemented yet")
-
 ;;;; Project and state
 
 (defun cmake-flow--project-root (&optional dir)
@@ -101,14 +99,6 @@ file: `configurePresets', `buildPresets' or `testPresets'."
 (defun cmake-flow--configure-presets ()
   "Return the names of all visible configure presets."
   (cmake-flow--preset-names 'configurePresets))
-
-(defun cmake-flow--build-presets ()
-  "Return the names of all visible build presets."
-  (cmake-flow--preset-names 'buildPresets))
-
-(defun cmake-flow--test-presets ()
-  "Return the names of all visible test presets."
-  (cmake-flow--preset-names 'testPresets))
 
 (defun cmake-flow--ensure-configure-preset ()
   "Return the configure preset, prompting for one if none is selected."
