@@ -137,35 +137,34 @@ a `user-error' if none do."
       (`(,name) name)
       (_ (completing-read "Preset: " names nil t)))))
 
+(defun cmake-flow--run-command (step program &rest args)
+  "Run a PROGRAM with ARGS from the project root.
+Show the output in a compilation buffer named after STEP and the project."
+  (let* ((default-directory (cmake-flow--project-root))
+         (project (file-name-nondirectory
+                   (directory-file-name default-directory)))
+         (command (mapconcat #'shell-quote-argument (cons program args) " ")))
+    (compilation-start command nil
+                       (lambda (_mode)
+                         (format "*cmake-flow*: %s %s*" step project)))))
+
 (defun cmake-flow-configure ()
   "Configure the project with the selected preset."
   (interactive)
-  (let ((default-directory (cmake-flow--project-root))
-        (preset (cmake-flow--ensure-configure-preset)))
-    (compilation-start (format "cmake --preset %s"
-                               (shell-quote-argument preset))
-                       nil
-                       (lambda (_mode) "*cmake-flow: configure*"))))
+  (cmake-flow--run-command "configure" "cmake" "--preset"
+                           (cmake-flow--ensure-configure-preset)))
 
 (defun cmake-flow-build ()
   "Build the project with the selected preset."
   (interactive)
-  (let ((default-directory (cmake-flow--project-root))
-        (preset (cmake-flow--linked-preset 'buildPresets)))
-    (compilation-start (format "cmake --build --preset %s"
-                               (shell-quote-argument preset))
-                       nil
-                       (lambda (_mode) "*cmake-flow: build*"))))
+  (cmake-flow--run-command "build" "cmake" "--build" "--preset"
+                           (cmake-flow--linked-preset 'buildPresets)))
 
 (defun cmake-flow-test ()
   "Test the project with the selected preset."
   (interactive)
-  (let ((default-directory (cmake-flow--project-root))
-        (preset (cmake-flow--linked-preset 'testPresets)))
-    (compilation-start (format "ctest --preset %s"
-                               (shell-quote-argument preset))
-                       nil
-                       (lambda (_mode) "*cmake-flow: test*"))))
+  (cmake-flow--run-command "test" "ctest" "--preset"
+                           (cmake-flow--linked-preset 'testPresets)))
 
 ;;;###autoload
 (define-minor-mode cmake-flow-mode
