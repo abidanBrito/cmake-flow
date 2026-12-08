@@ -114,17 +114,58 @@ file: `configurePresets', `buildPresets' or `testPresets'."
   (cmake-flow--state-put :preset preset)
   (message "cmake-flow: Selected preset `%s'" preset))
 
+(defun cmake-flow--ensure-configure-preset ()
+  "Return the configure preset, prompting for one if none is selected."
+  (or (cmake-flow--state-get :preset)
+      (progn
+        (call-interactively #'cmake-flow-select-preset)
+        (cmake-flow--state-get :preset))))
+
+(defun cmake-flow--linked-preset (kind)
+  "Return the name of a KIND preset linked to the selected configure preset.
+KIND is `buildPresets' or `testPresets'.  Prompt if several match, and signal
+a `user-error' if none do."
+  (let* ((configure-preset (cmake-flow--ensure-configure-preset))
+         (linked (seq-filter (lambda (preset)
+                               (equal (alist-get 'configurePreset preset)
+                                      configure-preset))
+                             (cmake-flow--presets kind)))
+         (names (mapcar (lambda (preset) (alist-get 'name preset)) linked)))
+    (pcase names
+      ('nil (user-error "cmake-flow: No `%s' entry for configure preset `%s'"
+                        kind configure-preset))
+      (`(,name) name)
+      (_ (completing-read "Preset: " names nil t)))))
+
 (defun cmake-flow-configure ()
   "Configure the project with the selected preset."
   (interactive)
-  (unless (cmake-flow--state-get :preset)
-    (call-interactively #'cmake-flow-select-preset))
   (let ((default-directory (cmake-flow--project-root))
-        (preset (cmake-flow--state-get :preset)))
+        (preset (cmake-flow--ensure-configure-preset)))
     (compilation-start (format "cmake --preset %s"
                                (shell-quote-argument preset))
                        nil
                        (lambda (_mode) "*cmake-flow: configure*"))))
+
+(defun cmake-flow-build ()
+  "Build the project with the selected preset."
+  (interactive)
+  (let ((default-directory (cmake-flow--project-root))
+        (preset (cmake-flow--linked-preset 'buildPresets)))
+    (compilation-start (format "cmake --build --preset %s"
+                               (shell-quote-argument preset))
+                       nil
+                       (lambda (_mode) "*cmake-flow: build*"))))
+
+(defun cmake-flow-test ()
+  "Test the project with the selected preset."
+  (interactive)
+  (let ((default-directory (cmake-flow--project-root))
+        (preset (cmake-flow--linked-preset 'testPresets)))
+    (compilation-start (format "ctest --preset %s"
+                               (shell-quote-argument preset))
+                       nil
+                       (lambda (_mode) "*cmake-flow: test*"))))
 
 ;;;###autoload
 (define-minor-mode cmake-flow-mode
@@ -146,8 +187,8 @@ file: `configurePresets', `buildPresets' or `testPresets'."
     ("p" "Select preset" cmake-flow-select-preset)]
    ["Build"
     ("c" "Configure"     cmake-flow-configure)
-    ("b" "Build"         cmake-flow--not-implemented)
-    ("t" "Test"          cmake-flow--not-implemented)]
+    ("b" "Build"         cmake-flow-build)
+    ("t" "Test"          cmake-flow-test)]
    ["Target"
     ("s" "Select target" cmake-flow--not-implemented)
     ("B" "Build target"  cmake-flow--not-implemented)
