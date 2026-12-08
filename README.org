@@ -7,36 +7,22 @@
 [[https://www.gnu.org/software/emacs/][file:https://img.shields.io/badge/GNU_Emacs-28.1%2B-blueviolet.svg]]
 [[https://github.com/abidanBrito/cmake-flow/blob/main/LICENSE][file:https://img.shields.io/badge/License-MIT-orange.svg]]
 
-* Using this template
-:PROPERTIES:
-:note: Delete this whole section once you have renamed the package.
-:END:
-
-1. Click *Use this template* to create your own repository off of this one.
-2. Clone it and rename the placeholder: =just rename cool-package=.
-3. Implement your package.
-4. Fill in the =Keywords= header, the Commentary, and this README.
-5. Update =Package-Requires= in the main file and the CI matrix in [[file:.github/workflows/ci.yml][.github/workflows/ci.yml]] as needed.
-6. Add the MELPA badges once the package gets published.
-7. Delete this section.
-
 * About
 
-*TODO:* one short paragraph describing what =cmake-flow= does and why someone would want to use it.
+=cmake-flow= provides a transient menu to configure, build and test CMake projects using presets. Pick a configure preset, and the matching build and test presets are used automatically.
 
 * Installation
 
-=cmake-flow= targets GNU Emacs 27.1 and newer.
+=cmake-flow= targets GNU Emacs 28.1 and newer.
 
-** From MELPA
+** From MELPA (coming soon)
 
 With MELPA in your =package-archives=, install with =M-x= =package-install= =RET= =cmake-flow= =RET=, or declaratively:
 
 #+begin_src emacs-lisp
   (use-package cmake-flow
     :ensure t
-    :config
-    (cmake-flow-mode 1))
+    :bind ("C-c B" . cmake-flow))
 #+end_src
 
 ** From Git
@@ -47,8 +33,7 @@ Using =use-package='s built-in =:vc= keyword (Emacs 30.1+):
   (use-package cmake-flow
     :vc (:url "https://github.com/abidanBrito/cmake-flow"
          :branch "main")
-    :config
-    (cmake-flow-mode 1))
+    :bind ("C-c B" . cmake-flow))
 #+end_src
 
 #+begin_quote
@@ -63,8 +48,7 @@ Or with [[https://github.com/radian-software/straight.el][straight.el]]:
                :type git
                :host github
                :repo "abidanBrito/cmake-flow")
-    :config
-    (cmake-flow-mode 1))
+    :bind ("C-c B" . cmake-flow))
 #+end_src
 
 ** From source
@@ -78,8 +62,7 @@ With =use-package=:
 #+begin_src emacs-lisp
 (use-package cmake-flow
   :load-path "~/path/to/cmake-flow"
-  :config
-  (cmake-flow-mode 1))
+  :bind ("C-c B" . cmake-flow))
 #+end_src
 
 Or without it:
@@ -87,16 +70,21 @@ Or without it:
 #+begin_src emacs-lisp
   (add-to-list 'load-path "~/path/to/cmake-flow")
 
-  (require 'cmake-flow)
-  (cmake-flow-mode 1)
+  (autoload 'cmake-flow "cmake-flow" nil t)
+  (global-set-key (kbd "C-c B") #'cmake-flow)
 #+end_src
 
 * Usage
 
-*TODO:* describe how to use the package. For now, enable the minor mode:
+Inside a project with a =CMakePresets.json= or =CMakeUserPresets.json= file, run =M-x= =cmake-flow= to open the menu. From there, you can select a preset and configure, build or test the project.
+
+** Projectile integration
+
+To make projectile's configure, compile and test commands use =cmake-flow=, add this to your config:
 
 #+begin_src emacs-lisp
-  (cmake-flow-mode 1)
+  (with-eval-after-load 'projectile
+    (cmake-flow-projectile-setup))
 #+end_src
 
 * Contributing
