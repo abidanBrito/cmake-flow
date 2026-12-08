@@ -222,14 +222,5 @@ Show the output in a compilation buffer named after ACTION and the project."
   (transient-append-suffix 'cmake-flow "p"
     '(:info #'cmake-flow--preset-info)))
 
-;;;; Minor mode
-
-;;;###autoload
-(define-minor-mode cmake-flow-mode
-  "Toggle `cmake-flow-mode'."
-  :global t
-  (when (called-interactively-p 'any)
-    (message "cmake-flow %s" (if cmake-flow-mode "enabled" "disabled"))))
-
 (provide 'cmake-flow)
 ;;; cmake-flow.el ends here
