@@ -30,8 +30,9 @@
   :group 'tools
   :prefix "cmake-flow-")
 
-(defconst cmake-flow--presets-file-name "CMakePresets.json"
-  "File name of the CMake presets file.")
+(defconst cmake-flow--presets-file-names
+  '("CMakePresets.json" "CMakeUserPresets.json")
+  "File names of the CMake presets files.")
 
 (defvar cmake-flow--state nil
   "Alist mapping project roots to their state plists.")
@@ -61,11 +62,12 @@ inside a project."
 
 ;;;; Presets
 
-(defun cmake-flow--presets-file (&optional root)
-  "Return the absolute path of the CMake presets file under ROOT, or nil."
-  (let ((file (expand-file-name cmake-flow--presets-file-name
-                                (or root (cmake-flow--project-root)))))
-    (and (file-readable-p file) file)))
+(defun cmake-flow--presets-files ()
+  "Return the absolute paths of the current project's CMake presets files."
+  (let ((root (cmake-flow--project-root)))
+    (seq-filter #'file-readable-p
+                (mapcar (lambda (name) (expand-file-name name root))
+                        cmake-flow--presets-file-names))))
 
 (defun cmake-flow--read-presets-file (file)
   "Parse a CMake presets FILE and return its contents.
@@ -79,12 +81,13 @@ Signal a `user-error' if FILE is malformed."
 (defun cmake-flow--presets (kind)
   "Return all visible presets under KIND.
 KIND is a key for a presets array in the CMake presets
-file: `configurePresets', `buildPresets' or `testPresets'."
-  (let* ((file (cmake-flow--presets-file))
-         (contents (and file (cmake-flow--read-presets-file file))))
+files: `configurePresets', `buildPresets' or `testPresets'."
+  (let ((presets (seq-mapcat (lambda (file)
+                               (alist-get kind (cmake-flow--read-presets-file file)))
+                             (cmake-flow--presets-files))))
     (seq-remove (lambda (preset)
                   (eq (alist-get 'hidden preset) t))
-                (alist-get kind contents))))
+                presets)))
 
 (defun cmake-flow--preset-names (kind)
   "Return the names of all visible presets under KIND."
