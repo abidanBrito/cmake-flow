@@ -204,15 +204,15 @@ Show the output in a compilation buffer named after ACTION and the project."
   "Dispatch CMake workflow commands."
   [["Preset"
     ("p" "Select preset" cmake-flow-select-preset :transient t)
-    (:info #'cmake-flow--preset-info)]
-   ["Build"
+    (:info #'            cmake-flow--preset-info)]
+   ["Project"
     ("c" "Configure"     cmake-flow-configure)
     ("b" "Build"         cmake-flow-build)
     ("t" "Test"          cmake-flow-test)]
    ["Target"
     ("s" "Select target" cmake-flow--not-implemented :transient t)
     ("B" "Build target"  cmake-flow--not-implemented)
-    ("r" "Run"           cmake-flow--not-implemented)]]
+    ("r" "Run target"    cmake-flow--not-implemented)]]
   [("q" "Quit" transient-quit-one)])
 
 ;;;; Minor mode
