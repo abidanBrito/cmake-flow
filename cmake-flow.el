@@ -194,11 +194,17 @@ Show the output in a compilation buffer named after ACTION and the project."
   (interactive)
   (message "cmake-flow: `%s' is not implemented yet" this-command))
 
+(defun cmake-flow--preset-info ()
+  "Return the selected preset's name, for display in the menu."
+  (propertize (or (ignore-errors (cmake-flow--state-get :preset)) "none")
+              'face 'shadow))
+
 ;;;###autoload (autoload 'cmake-flow "cmake-flow" nil t)
 (transient-define-prefix cmake-flow ()
   "Dispatch CMake workflow commands."
   [["Preset"
-    ("p" "Select preset" cmake-flow-select-preset)]
+    ("p" "Select preset" cmake-flow-select-preset)
+    (:info #'cmake-flow--preset-info)]
    ["Build"
     ("c" "Configure"     cmake-flow-configure)
     ("b" "Build"         cmake-flow-build)
