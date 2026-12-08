@@ -225,9 +225,8 @@ Show the output in a compilation buffer named after ACTION and the project."
 (define-minor-mode cmake-flow-mode
   "Toggle `cmake-flow-mode'."
   :global t
-  (if cmake-flow-mode
-      (message "cmake-flow enabled")
-    (message "cmake-flow disabled")))
+  (when (called-interactively-p 'any)
+    (message "cmake-flow %s" (if cmake-flow-mode "enabled" "disabled"))))
 
 (provide 'cmake-flow)
 ;;; cmake-flow.el ends here
