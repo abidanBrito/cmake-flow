@@ -1,24 +1,21 @@
-;;; cmake-flow.el --- Short package description -*- lexical-binding: t; -*-
+;;; cmake-flow.el --- Transient menu for CMake preset workflows -*- lexical-binding: t; -*-
 
 ;; Copyright (C) 2026 Abidán Brito
 
 ;; Author: Abidán Brito <abidan.brito@gmail.com>
 ;; Version: 0.1.0
 ;; Package-Requires: ((emacs "28.1"))
-;; Keywords: tools
+;; Keywords: c, tools, processes
 ;; URL: https://github.com/abidanBrito/cmake-flow
 ;; SPDX-License-Identifier: MIT
 
 ;;; Commentary:
 
-;; Describe what this package does and how to start using it.
-;; What you write here is what `describe-package' shows.
-
-;;; TODO:
-
-;; - Write the `Commentary' section above.
-;; - Set the `Keywords' header (run `finder-list-keywords' to see all
-;;   valid options to choose from).
+;; A transient menu to configure, build and test CMake projects using the
+;; presets in their CMakePresets.json file.
+;;
+;; Run `M-x cmake-flow' inside a CMake project and select a configure preset.
+;; The build and test commands will then use the presets linked to it.
 
 ;;; Code:
 
@@ -29,11 +26,9 @@
 (declare-function projectile-register-project-type "ext:projectile")
 
 (defgroup cmake-flow nil
-  "Short package description."
+  "Transient menu for CMake preset workflows."
   :group 'tools
   :prefix "cmake-flow-")
-
-;; TODO: add your package's options here with `defcustom'.
 
 (defconst cmake-flow--presets-file-name "CMakePresets.json"
   "File name of the CMake presets file.")
