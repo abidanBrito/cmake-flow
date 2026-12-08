@@ -137,34 +137,52 @@ a `user-error' if none do."
       (`(,name) name)
       (_ (completing-read "Preset: " names nil t)))))
 
-(defun cmake-flow--run-command (step program &rest args)
-  "Run a PROGRAM with ARGS from the project root.
-Show the output in a compilation buffer named after STEP and the project."
+(defun cmake-flow--command (program &rest args)
+  "Return a shell command that runs PROGRAM with ARGS."
+  (mapconcat #'shell-quote-argument (cons program args) " "))
+
+(defun cmake-flow--run-command (action command)
+  "Run a COMMAND from the project root.
+Show the output in a compilation buffer named after ACTION and the project."
   (let* ((default-directory (cmake-flow--project-root))
          (project (file-name-nondirectory
-                   (directory-file-name default-directory)))
-         (command (mapconcat #'shell-quote-argument (cons program args) " ")))
+                   (directory-file-name default-directory))))
     (compilation-start command nil
                        (lambda (_mode)
-                         (format "*cmake-flow*: %s %s*" step project)))))
+                         (format "*cmake-flow: %s %s*" action project)))))
+
+(defun cmake-flow--configure-command ()
+  "Return the configure command for the selected preset."
+  (cmake-flow--command "cmake" "--preset"
+                       (cmake-flow--ensure-configure-preset)))
+
+(defun cmake-flow--build-command ()
+  "Return the build command for the selected preset."
+  (cmake-flow--command "cmake" "--build" "--preset"
+                       (cmake-flow--linked-preset 'buildPresets)))
+
+(defun cmake-flow--test-command ()
+  "Return the test command for the selected preset."
+  (cmake-flow--command "ctest" "--preset"
+                       (cmake-flow--linked-preset 'testPresets)))
 
 (defun cmake-flow-configure ()
   "Configure the project with the selected preset."
   (interactive)
-  (cmake-flow--run-command "configure" "cmake" "--preset"
-                           (cmake-flow--ensure-configure-preset)))
+  (cmake-flow--run-command "configure"
+                           (cmake-flow--configure-command)))
 
 (defun cmake-flow-build ()
   "Build the project with the selected preset."
   (interactive)
-  (cmake-flow--run-command "build" "cmake" "--build" "--preset"
-                           (cmake-flow--linked-preset 'buildPresets)))
+  (cmake-flow--run-command "build"
+                           (cmake-flow--build-command)))
 
 (defun cmake-flow-test ()
   "Test the project with the selected preset."
   (interactive)
-  (cmake-flow--run-command "test" "ctest" "--preset"
-                           (cmake-flow--linked-preset 'testPresets)))
+  (cmake-flow--run-command "test"
+                           (cmake-flow--test-command)))
 
 ;;;###autoload
 (define-minor-mode cmake-flow-mode
