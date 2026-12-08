@@ -212,7 +212,8 @@ Show the output in a compilation buffer named after ACTION and the project."
    ["Target"
     ("s" "Select target" cmake-flow--not-implemented :transient t)
     ("B" "Build target"  cmake-flow--not-implemented)
-    ("r" "Run"           cmake-flow--not-implemented)]])
+    ("r" "Run"           cmake-flow--not-implemented)]]
+  [("q" "Quit" transient-quit-one)])
 
 ;;;; Minor mode
 
