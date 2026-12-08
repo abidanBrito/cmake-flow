@@ -43,6 +43,8 @@
 
 (define-error 'cmake-flow-not-implemented "cmake-flow: not implemented yet")
 
+;;;; Project and state
+
 (defun cmake-flow--project-root (&optional dir)
   "Return the absolute path of the project's root directory containing DIR.
 DIR defaults to `default-directory'.  Signal a `user-error' when DIR is not
@@ -52,6 +54,19 @@ inside a project."
       (user-error "cmake-flow: %s is not inside a project"
                   (abbreviate-file-name (or dir default-directory))))
     (file-name-as-directory (expand-file-name (project-root project)))))
+
+(defun cmake-flow--state-get (key)
+  "Return the value of KEY in the current project's state."
+  (plist-get (cdr (assoc (cmake-flow--project-root) cmake-flow--state)) key))
+
+(defun cmake-flow--state-put (key value)
+  "Set KEY to VALUE in the current project's state."
+  (let* ((root (cmake-flow--project-root))
+         (choices (cdr (assoc root cmake-flow--state))))
+    (setf (alist-get root cmake-flow--state nil nil #'equal)
+          (plist-put choices key value))))
+
+;;;; Presets
 
 (defun cmake-flow--presets-file (&optional root)
   "Return the absolute path of the CMake presets file under ROOT, or nil."
@@ -95,27 +110,6 @@ file: `configurePresets', `buildPresets' or `testPresets'."
   "Return the names of all visible test presets."
   (cmake-flow--preset-names 'testPresets))
 
-(defun cmake-flow--state-get (key)
-  "Return the value of KEY in the current project's state."
-  (plist-get (cdr (assoc (cmake-flow--project-root) cmake-flow--state)) key))
-
-(defun cmake-flow--state-put (key value)
-  "Set KEY to VALUE in the current project's state."
-  (let* ((root (cmake-flow--project-root))
-         (choices (cdr (assoc root cmake-flow--state))))
-    (setf (alist-get root cmake-flow--state nil nil #'equal)
-          (plist-put choices key value))))
-
-(defun cmake-flow-select-preset (preset)
-  "Select the configure PRESET to use."
-  (interactive
-   (list (completing-read "Configure preset: "
-                          (or (cmake-flow--configure-presets)
-                              (user-error "cmake-flow: No configure presets found"))
-                          nil t)))
-  (cmake-flow--state-put :preset preset)
-  (message "cmake-flow: Selected preset `%s'" preset))
-
 (defun cmake-flow--ensure-configure-preset ()
   "Return the configure preset, prompting for one if none is selected."
   (or (cmake-flow--state-get :preset)
@@ -139,19 +133,21 @@ a `user-error' if none do."
       (`(,name) name)
       (_ (completing-read "Preset: " names nil t)))))
 
+(defun cmake-flow-select-preset (preset)
+  "Select the configure PRESET to use."
+  (interactive
+   (list (completing-read "Configure preset: "
+                          (or (cmake-flow--configure-presets)
+                              (user-error "cmake-flow: No configure presets found"))
+                          nil t)))
+  (cmake-flow--state-put :preset preset)
+  (message "cmake-flow: Selected preset `%s'" preset))
+
+;;;; Commands
+
 (defun cmake-flow--command (program &rest args)
   "Return a shell command that runs PROGRAM with ARGS."
   (mapconcat #'shell-quote-argument (cons program args) " "))
-
-(defun cmake-flow--run-command (action command)
-  "Run a COMMAND from the project root.
-Show the output in a compilation buffer named after ACTION and the project."
-  (let* ((default-directory (cmake-flow--project-root))
-         (project (file-name-nondirectory
-                   (directory-file-name default-directory))))
-    (compilation-start command nil
-                       (lambda (_mode)
-                         (format "*cmake-flow: %s %s*" action project)))))
 
 (defun cmake-flow--configure-command ()
   "Return the configure command for the selected preset."
@@ -167,6 +163,16 @@ Show the output in a compilation buffer named after ACTION and the project."
   "Return the test command for the selected preset."
   (cmake-flow--command "ctest" "--preset"
                        (cmake-flow--linked-preset 'testPresets)))
+
+(defun cmake-flow--run-command (action command)
+  "Run a COMMAND from the project root.
+Show the output in a compilation buffer named after ACTION and the project."
+  (let* ((default-directory (cmake-flow--project-root))
+         (project (file-name-nondirectory
+                   (directory-file-name default-directory))))
+    (compilation-start command nil
+                       (lambda (_mode)
+                         (format "*cmake-flow: %s %s*" action project)))))
 
 (defun cmake-flow-configure ()
   "Configure the project with the selected preset."
@@ -186,6 +192,8 @@ Show the output in a compilation buffer named after ACTION and the project."
   (cmake-flow--run-command "test"
                            (cmake-flow--test-command)))
 
+;;;; Package integrations
+
 ;;;###autoload
 (defun cmake-flow-projectile-setup ()
   "Make `projectile' use `cmake-flow' in projects with CMake presets."
@@ -194,13 +202,7 @@ Show the output in a compilation buffer named after ACTION and the project."
                                     :compile #'cmake-flow--build-command
                                     :test #'cmake-flow--test-command))
 
-;;;###autoload
-(define-minor-mode cmake-flow-mode
-  "Toggle `cmake-flow-mode'."
-  :global t
-  (if cmake-flow-mode
-      (message "cmake-flow enabled")
-    (message "cmake-flow disabled")))
+;;;; Transient menu
 
 (defun cmake-flow--not-implemented ()
   "Report that the invoked command has not been implemented yet."
@@ -220,6 +222,16 @@ Show the output in a compilation buffer named after ACTION and the project."
     ("s" "Select target" cmake-flow--not-implemented)
     ("B" "Build target"  cmake-flow--not-implemented)
     ("r" "Run"           cmake-flow--not-implemented)]])
+
+;;;; Minor mode
+
+;;;###autoload
+(define-minor-mode cmake-flow-mode
+  "Toggle `cmake-flow-mode'."
+  :global t
+  (if cmake-flow-mode
+      (message "cmake-flow enabled")
+    (message "cmake-flow disabled")))
 
 (provide 'cmake-flow)
 ;;; cmake-flow.el ends here
